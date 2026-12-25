@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060c14">
+<title>ViPi Home</title>
+<style>
+:root{color-scheme:dark;--bg:#060c14;--card:#101b28;--line:#203143;--teal:#14b8a6;--cyan:#06b6d4;--muted:#8a9caf;--text:#edf5fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+[hidden]{display:none!important}header{display:flex;justify-content:space-between;align-items:center;padding:18px 18px 14px;position:sticky;top:0;z-index:5;background:#060c14f5;border-bottom:1px solid var(--line)}
+h1,h2,h3,p{margin:0}h1{font-size:22px;letter-spacing:-.6px}h1 span{color:var(--teal)}h2{font-size:20px;margin-bottom:12px}h3{font-size:15px}
+small,.muted{color:var(--muted);font-size:12px}.badge{border-radius:30px;background:#153331;color:#5eead4;padding:6px 11px;font-size:11px;white-space:nowrap}
+.badge.bad{background:#3b1a27;color:#fda4af}
+main{max-width:720px;margin:auto;padding:16px 16px calc(100px + env(safe-area-inset-bottom))}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.hero{background:linear-gradient(125deg,#0d3939,#102031 75%);border-color:#17504e}
+.hero strong{font-size:34px;color:#5eead4;display:block;line-height:1.15;margin-top:6px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:#0b1521;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.kpi strong{display:block;font-size:22px;color:#67e8f9;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;align-items:center}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}
+button,input,select{font:inherit;border-radius:11px;min-height:44px}button{border:0;padding:10px 14px;font-weight:650;background:var(--teal);color:#032522;cursor:pointer}
+button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:wait}.secondary{background:#1b3041;color:#dbeafe}
+.danger{background:#3b1a27;color:#fda4af}.wide{width:100%;margin-top:10px}
+input,select{width:100%;padding:11px;background:#080f19;border:1px solid var(--line);color:var(--text);outline:none}
+input:focus,select:focus{border-color:var(--cyan)}label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+.device{padding:13px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.device:last-child{border:0}
+.code{font-size:30px;letter-spacing:5px;font-weight:800;color:#fbbf24;font-variant-numeric:tabular-nums;margin:4px 0}
+.pending{border-color:#614421}.revoked{border-color:#512633}.highlight{outline:2px solid var(--teal);border-radius:12px}
+.tile{background:#101b28;color:var(--text);border:1px solid var(--line);padding:15px;text-align:left;min-height:92px}
+.tile span{display:block;color:#5eead4;font-size:20px;margin-bottom:6px}.tile small{display:block;margin-top:4px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#0b1420f7;border-top:1px solid var(--line);display:flex;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;color:var(--muted);font-size:11px;border-radius:13px;padding:5px 2px}
+nav button span{display:block;font-size:20px;font-weight:400}nav button.active{background:#12322f;color:#5eead4}
+.overlay{position:fixed;inset:0;background:#000a;z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));width:min(100%,600px);max-height:92dvh;overflow:auto}
+.steps{display:flex;gap:6px;margin:14px 0}.steps i{height:4px;flex:1;background:#263747;border-radius:5px}.steps i.on{background:var(--teal)}
+#toast{position:fixed;z-index:50;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:#244051;border:1px solid #3c6278;padding:12px 16px;border-radius:13px;box-shadow:0 8px 30px #0007}
+.spacer{height:12px}.sub{margin:6px 0 12px}.section{margin-bottom:14px}
+</style>
+</head>
+<body>
+<header><div><h1>ViPi <span>Home</span></h1><small>Quản lý loa &amp; nhà thông minh</small></div><span id="badge" class="badge">Chưa kết nối</span></header>
+<main>
+<section data-page="home">
+  <div class="panel hero"><small>ViPi Server Rust</small><div id="serverName" class="muted">Đang kiểm tra...</div>
+    <strong id="online">--</strong><p>Loa trực tuyến</p>
+    <div class="spacer"></div><div class="row"><button id="refreshHome">Làm mới</button><button class="secondary grow" data-open="/">Web Admin ↗</button></div>
+  </div>
+  <div class="grid section"><div class="kpi"><small>RAM (RSS)</small><strong id="rss">--</strong></div><div class="kpi"><small>Phiên bản</small><strong id="version">--</strong></div></div>
+  <div class="panel"><h3>Kết nối máy chủ</h3>
+    <form id="serverForm"><label for="ip">Địa chỉ IP Server</label><div class="row"><input id="ip" inputmode="decimal" placeholder="192.168.1.253" required><button type="submit">Lưu</button></div></form>
+    <button id="scan" class="secondary wide">⌕ Tự quét LAN</button><div id="found" style="margin-top:8px"></div>
+  </div>
+  <div class="panel"><h3>Đăng nhập quản trị</h3>
+    <form id="loginForm">
+      <label for="username">Tài khoản</label><input id="username" value="admin" autocomplete="username" required>
+      <label for="password">Mật khẩu Web Admin</label><input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit" class="wide">Đăng nhập</button>
+    </form>
+    <small id="loginState" style="display:block;margin-top:8px"></small>
+  </div>
+</section>
+<section data-page="devices" hidden>
+  <div class="row between section"><h2 style="margin:0">Thiết bị &amp; Ghép nối</h2><button id="refreshDevices" class="secondary">↻</button></div>
+  <button id="addDevice" class="wide" style="margin:0 0 14px">＋ Thêm loa mới</button>
+  <div id="deviceGroups"></div>
+</section>
+<section data-page="family" hidden>
+  <div class="row between section"><h2 style="margin:0">Gia đình</h2><button id="refreshFamily" class="secondary">↻</button></div>
+  <div class="panel grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="kpi"><small>P50</small><strong id="p50">--</strong></div>
+    <div class="kpi"><small>P95</small><strong id="p95">--</strong></div>
+    <div class="kpi"><small>Cache hit</small><strong id="cache">--</strong></div>
+  </div>
+  <div id="familyGrid" class="grid section"></div>
+  <div class="panel"><h3>Gửi lệnh nhanh</h3>
+    <form id="commandForm">
+      <label for="commandKind">Nhóm chức năng</label>
+      <select id="commandKind">
+        <option value="shopping">Mua sắm</option>
+        <option value="notes">Ghi chú</option>
+        <option value="medications">Uống thuốc</option>
+        <option value="mailbox">Hộp thư</option>
+        <option value="habits">Thói quen</option>
+        <option value="lunar-events">Ngày giỗ / Lịch âm</option>
+        <option value="stt-aliases">Sửa lỗi STT</option>
+      </select>
+      <label for="command">Nội dung câu lệnh</label>
+      <input id="command" placeholder="Thêm sữa tươi vào danh sách mua sắm" required>
+      <button type="submit" class="wide">Gửi lệnh</button>
+    </form>
+    <p id="commandReply" class="sub muted"></p>
+  </div>
+</section>
+<section data-page="settings" hidden>
+  <h2>Cài đặt</h2>
+  <div class="panel"><h3>Máy chủ ViPi</h3>
+    <form id="settingsForm"><label for="settingsIp">Địa chỉ IP</label><input id="settingsIp" inputmode="decimal" required><button type="submit" class="wide">Lưu kết nối</button></form>
+  </div>
+  <div class="panel"><h3>Quản trị nâng cao</h3>
+    <div class="grid" style="margin-top:12px">
+      <button class="secondary" data-open="/config">Cấu hình</button>
+      <button class="secondary" data-open="/logs">Nhật ký</button>
+      <button class="secondary" data-open="/family">Family Hub</button>
+      <button class="secondary" data-open="/clients">Clients</button>
+      <button class="secondary" data-open="/reminders">Lịch nhắc</button>
+      <button class="secondary" data-open="/console">Console</button>
+    </div>
+  </div>
+  <button id="logout" class="danger wide">Đăng xuất Web Admin</button>
+</section>
+</main>
+<nav aria-label="Điều hướng chính">
+  <button data-tab="home" class="active" aria-current="page"><span>⌂</span>Trang chủ</button>
+  <button data-tab="devices"><span>◉</span>Thiết bị</button>
+  <button data-tab="family"><span>♡</span>Gia đình</button>
+  <button data-tab="settings"><span>⚙</span>Cài đặt</button>
+</nav>
+<div id="wizard" class="overlay" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wizardTitle">
+  <div class="row between"><h2 id="wizardTitle" style="margin:0">Kết nối loa mới</h2><button id="closeWizard" class="secondary" aria-label="Đóng">✕</button></div>
+  <div class="steps"><i></i><i></i><i></i></div>
+  <div data-step="1"><h3>1. Kết nối Wi-Fi của loa</h3><p class="sub muted">Bật chế độ cài đặt trên loa, sau đó kết nối điện thoại với điểm phát Wi-Fi <b>ViPi-Setup-XXXX</b>.</p>
+    <button id="wifiSettings" class="secondary wide">Mở cài đặt Wi-Fi</button><button id="nextStep" class="wide">Đã kết nối →</button></div>
+  <div data-step="2" hidden><h3>2. Nhận diện loa</h3><p class="sub muted">Đọc định danh phần cứng (eFuse MAC) từ loa ESP32-S3.</p><button id="readInfo" class="wide">Đọc thông tin loa</button><p id="info" class="sub"></p></div>
+  <div data-step="3" hidden><h3>3. Cấu hình Wi-Fi nhà</h3>
+    <form id="setupForm">
+      <label for="ssid">SSID Wi-Fi nhà</label><input id="ssid" required maxlength="32">
+      <label for="wifiPassword">Mật khẩu Wi-Fi</label><input id="wifiPassword" type="password" maxlength="64">
+      <label for="room">Tên phòng / loa</label><input id="room" placeholder="Phòng khách" maxlength="48">
+      <label for="setupIp">IP Server ViPi</label><input id="setupIp" inputmode="decimal" required>
+      <label for="setupWsPort">Cổng WebSocket Server</label><input id="setupWsPort" inputmode="numeric" value="3103" required>
+      <button type="submit" class="wide">Gửi cấu hình cho loa</button>
+    </form>
+    <div id="setupDone" hidden><p class="sub">Đã gửi! Hãy chuyển điện thoại về Wi-Fi nhà, chờ loa kết nối lại rồi bấm kiểm tra mã ghép nối.</p>
+      <button id="homeWifi" class="secondary wide">Mở cài đặt Wi-Fi</button><button id="checkPair" class="wide">Kiểm tra &amp; Duyệt loa</button></div>
+  </div>
+ </div>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
